@@ -1,0 +1,612 @@
+﻿@{
+    ViewData["Title"] = "Music Store";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    .song-row:hover {
+        background: #f5f5f5;
+        cursor: pointer;
+    }
+
+    .active-row {
+        background: #dbeafe !important;
+    }
+
+    .details-box {
+        background: #fafafa;
+        border-top: 1px solid #ddd;
+        padding: 15px;
+    }
+
+    .cover-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    .lyrics-box {
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 10px;
+        max-height: 120px;
+        overflow-y: auto;
+        font-size: 14px;
+        border-radius: 6px;
+    }
+
+    .arrow-icon {
+        margin-right: 6px;
+        color: #6c757d;
+    }
+
+    .filter-bar-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+
+    .filter-bar {
+        display: flex;
+        gap: 20px;
+        align-items: flex-end;
+    }
+
+    .seed-box {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 6px 10px;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        min-width: 160px;
+    }
+
+    .seed-label {
+        font-size: 12px;
+        color: #6c757d;
+        margin-bottom: 4px;
+    }
+
+    .seed-inner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 32px;
+    }
+
+        .seed-inner input,
+        .custom-select {
+            border: none;
+            outline: none;
+            background: transparent;
+            height: 32px;
+            font-size: 14px;
+        }
+
+        .seed-inner input {
+            width: 100px;
+        }
+
+    .custom-select {
+        width: 140px;
+        cursor: pointer;
+    }
+
+    .seed-inner button {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .likes-clean {
+        min-width: 220px;
+
+    }
+
+    .likes-clean {
+        position: relative;
+    }
+
+        /* range input */
+        .likes-clean input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+        }
+
+            /* TRACK */
+            .likes-clean input[type="range"]::-webkit-slider-runnable-track {
+                background: #ddd;
+                height: 3px;
+                border-radius: 3px;
+            }
+
+            .likes-clean input[type="range"]::-moz-range-track {
+                background: #ddd;
+                height: 3px;
+                border-radius: 3px;
+            }
+
+            /* THUMB (🔥 MAIN FIX) */
+            .likes-clean input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: #555;
+                margin-top: -5.5px; /* 🔥 center align */
+            }
+
+            .likes-clean input[type="range"]::-moz-range-thumb {
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: #555;
+            }
+
+    .scale-dots {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+    }
+
+        .scale-dots span {
+            width: 3px;
+            height: 3px;
+            background: #bbb;
+            border-radius: 50%;
+        }
+
+    .likes-clean input[type="range"] {
+        width: 100%;
+    }
+
+
+    .like-btn {
+        border-radius: 50px !important; 
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        font-weight: 500;
+        background-color: #0d6efd; 
+        border: none;
+        color: #fff;
+    }
+
+        
+        .like-btn:hover,
+        .like-btn:focus,
+        .like-btn:active {
+            background-color: #0d6efd !important;
+            box-shadow: none !important;
+        }
+
+        /* icon spacing */
+        .like-btn i {
+            font-size: 14px;
+        }
+       
+
+    .view-toggle button {
+        width: 36px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+</style>
+
+<div class="container mt-3">
+
+    <div class="filter-bar-wrapper">
+
+        <div class="filter-bar">
+
+            <!-- LANGUAGE -->
+            <div class="seed-box">
+                <label class="seed-label">Language</label>
+                <div class="seed-inner">
+                    <select id="region" class="custom-select">
+                        <option value="en">English (US)</option>
+                        <option value="de">German</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- SEED -->
+            <div class="seed-box">
+                <label class="seed-label">Seed</label>
+                <div class="seed-inner">
+                    <input type="number" id="seed" value="12345678" />
+                    <button id="randomSeed" type="button">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- LIKES -->
+            <div class="likes-clean">
+                <label class="seed-label">
+                    Likes:  <span id="likesValue"></span> 
+                </label>
+
+                <div class="scale-dots">
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span>
+                    <span></span>
+                </div>
+
+                <input type="range" id="likes" min="0" max="10" step="0.1" value="5">
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE BUTTONS -->
+        <div class="view-toggle d-flex gap-2">
+
+            <button class="btn btn-sm btn-outline-primary">
+                <i class="fa-solid fa-table"></i>
+            </button>
+
+            <button class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-grip"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- TABLE -->
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Song</th>
+                <th>Artist</th>
+                <th>Album</th>
+                <th>Genre</th>
+              
+            </tr>
+        </thead>
+
+        <tbody id="songTable"></tbody>
+    </table>
+
+    <!-- PAGINATION -->
+   
+
+    <div class="d-flex justify-content-center gap-1">
+
+        <button id="prevBtn" class="btn btn-sm btn-outline-secondary" onclick="prevGroup()">«</button>
+
+        <div id="paginationButtons" class="d-flex gap-1"></div>
+
+        <button id="nextBtn" class="btn btn-sm btn-outline-secondary" onclick="nextGroup()">»</button>
+
+    </div>
+
+</div>
+
+<script>
+
+    let currentPage = 1;
+    let groupSize = 3;
+    let totalPages = 6;
+    let timeout;
+    let audio = null;
+    let isPlaying = false;
+    let isMuted = false;
+    let progressInterval = null;
+    let groupIndex = Math.floor((currentPage - 1) / groupSize);
+    let maxGroup = Math.floor((totalPages - 1) / groupSize);
+    // ================= LOAD =================
+    function loadData(reset = false) {
+
+        if (reset) currentPage = 1;
+
+        const seed = document.getElementById("seed").value;
+        const region = document.getElementById("region").value;
+        const likes = document.getElementById("likes").value;
+
+        fetch(`/Home/GetSongs?seed=${seed}&page=${currentPage}&region=${region}&avgLikes=${likes}`)
+            .then(r => r.json())
+            .then(res => {
+                renderTable(res.data);
+                renderPagination();
+                document.getElementById("pageNumber").innerText = currentPage;
+            });
+    }
+
+    // ================= TABLE =================
+    function renderTable(data) {
+
+        let html = "";
+
+        data.forEach(s => {
+
+            const idSeed = s.seed + s.serialNo;
+
+            html += `
+            <tr class="song-row" onclick="toggleDetails(this)">
+                <td><i class="fa-solid fa-chevron-down arrow-icon"></i><b> ${s.serialNo}</b></td>
+                <td><b>${s.title}</b></td>
+                <td><b>${s.artist}</b></td>
+                <td><b>${s.album}</b></td>
+                <td><b>${s.genre}</b></td>
+                
+            </tr>
+
+               <tr class="details-row" style="display:none;">
+        <td colspan="6">
+
+            <div class="details-box d-flex gap-3">
+
+                <!-- IMAGE + LIKE -->
+                <div class="cover-wrapper text-center">
+
+                    <img src="https://picsum.photos/seed/${idSeed}/200/200"
+                         class="cover-img mb-2" />
+
+       <div class="like-box">
+        <button class="like-btn btn btn-primary" onclick="toggleLike(this)">
+            <i class="fa-regular fa-thumbs-up"></i>
+            <span>${s.likes.toFixed(1)}</span>
+        </button>
+    </div>
+
+                </div>
+
+                <!-- RIGHT CONTENT -->
+                <div style="flex:1">
+
+                    <div class="d-flex align-items-center gap-2">
+
+                        <b>${s.title}</b>
+
+                        <button onclick="togglePlay(event,this,${idSeed})" class="btn btn-sm">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+
+                        <button onclick="toggleMute(event,this)" class="btn btn-sm">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+
+                        <div class="progress flex-grow-1">
+                            <div class="progress-bar" style="width:0%"></div>
+                        </div>
+
+                        <span class="time-text">2:12</span>
+
+                    </div>
+
+                    <p class="text-muted mt-2">
+                        from <b>${s.album}</b> by <i>${s.artist}</i>
+                    </p>
+
+                       <div class="lyrics-box">
+        <p class="lyrics-text">
+            ${s.review ?? "No review available..."}
+        </p>
+    </div>
+
+                </div>
+
+            </div>
+
+        </td>
+    </tr>`;
+        });
+
+        document.getElementById("songTable").innerHTML = html;
+    }
+
+
+
+    //================Like==============
+          function toggleLike(btn) {
+
+         btn.classList.toggle("active");
+
+         const icon = btn.querySelector("i");
+         const text = btn.querySelector("span");
+
+         let value = parseFloat(text.innerText);
+
+         if (btn.classList.contains("active")) {
+             icon.classList.replace("fa-regular", "fa-solid");
+             text.innerText = (value + 0.1).toFixed(1);
+         } else {
+             icon.classList.replace("fa-solid", "fa-regular");
+             text.innerText = (value - 0.1).toFixed(1);
+         }
+     }
+    // ================= TOGGLE =================
+    function toggleDetails(row) {
+
+        const next = row.nextElementSibling;
+        if (!next || !next.classList.contains("details-row")) return;
+
+        const isOpen = next.style.display === "table-row";
+
+        document.querySelectorAll(".details-row").forEach(r => r.style.display = "none");
+
+        if (!isOpen) next.style.display = "table-row";
+    }
+
+    // ================= PAGINATION =================
+
+
+    function renderPagination() {
+
+        let groupIndex = Math.floor((currentPage - 1) / groupSize);
+
+        let start = groupIndex * groupSize + 1;
+        let end = Math.min(start + groupSize, totalPages + 1);
+
+        let html = "";
+
+        for (let i = start; i < end; i++) {
+
+            html += `
+            <button class="btn btn-sm ${i === currentPage ? 'btn-primary' : 'btn-outline-primary'}"
+                onclick="goToPage(${i})">
+                ${i}
+            </button>`;
+        }
+
+        document.getElementById("paginationButtons").innerHTML = html;
+
+          document.getElementById("prevBtn").style.display=currentPage==1?"none":"inline-block";
+          document.getElementById("nextBtn").style.display= groupIndex >= maxGroup ? "none" : "inline-block";
+     
+    }
+
+    function goToPage(page) {
+        currentPage = page;
+        loadData();
+    }
+
+    function prevGroup() {
+
+        let groupIndex = Math.floor((currentPage - 1) / groupSize);
+
+        if (groupIndex === 0) return;
+
+        currentPage = (groupIndex - 1) * groupSize + 1;
+
+        loadData();
+    }
+
+    function nextGroup() {
+
+        let groupIndex = Math.floor((currentPage - 1) / groupSize);
+
+        let nextPage = (groupIndex + 1) * groupSize + 1;
+
+        if (nextPage > totalPages) return;
+
+        currentPage = nextPage;
+
+        loadData();
+
+            }
+          
+    // ================= AUDIO (CLEAN) =================
+       function togglePlay(event, btn, seed) {
+
+        event.stopPropagation();
+
+        const icon = btn.querySelector("i");
+        const progress = btn.closest(".details-box").querySelector(".progress-bar");
+
+        // 👉 create ONLY ONCE
+        if (!audio) {
+            audio = new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+        }
+
+        // STOP logic
+        if (isPlaying) {
+            stopAudio(icon, progress);
+            return;
+        }
+
+        isPlaying = true;
+
+        icon.classList.replace("fa-play", "fa-pause");
+
+        audio.muted = isMuted;
+
+        audio.currentTime = 0; // important reset
+        audio.play().catch(() => { });
+
+        let start = Date.now();
+        let duration = 2;
+
+        progressInterval = setInterval(() => {
+
+            let p = ((Date.now() - start) / 1000) / duration * 100;
+            progress.style.width = p + "%";
+
+            if (p >= 100) stopAudio(icon, progress);
+
+        }, 50);
+    }
+    function stopAudio(icon, progress) {
+
+        isPlaying = false;
+
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+
+        clearInterval(progressInterval);
+
+        icon.classList.replace("fa-pause", "fa-play");
+        progress.style.width = "0%";
+    }
+
+    function toggleMute(event, btn) {
+
+        event.stopPropagation();
+
+        isMuted = !isMuted;
+
+        const icon = btn.querySelector("i");
+
+        if (audio) audio.muted = isMuted;
+
+        if (isMuted) {
+            icon.classList.replace("fa-volume-high", "fa-volume-xmark");
+        } else {
+            icon.classList.replace("fa-volume-xmark", "fa-volume-high");
+        }
+    }
+
+
+   // ================= EVENTS (IMPORTANT FIX) =================
+
+
+    // document.getElementById("likes").addEventListener("input", e => {
+    //     document.getElementById("likesValue").innerText = e.target.value;
+
+    //     clearTimeout(timeout);
+    //     timeout = setTimeout(() => {
+    //         loadData(true);
+    //     }, 200);
+    // });
+        document.getElementById("likes").addEventListener("input", e => {
+        document.getElementById("likesValue").innerText = e.target.value;
+
+        loadData(true); // reset page 1 MUST
+    });
+    
+    document.getElementById("region").addEventListener("change", () => {
+        loadData(true);
+    });
+
+    document.getElementById("seed").addEventListener("input", () => {
+        loadData(true);
+    });
+
+    document.getElementById("randomSeed").addEventListener("click", () => {
+        document.getElementById("seed").value = Math.floor(Math.random() * 99999999);
+        loadData(true);
+    });
+      // ================= INIT =================
+         loadData();
+</script>
